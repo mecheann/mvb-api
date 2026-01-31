@@ -12,3 +12,136 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// user -> vocablist -> word 
+//      -> wordoftheday -> email
+
+model User {
+  id         String      @id @default(uuid())
+  email      String      @unique
+  password   String
+  firstName  String
+  lastName   String
+  role       UserRole    @default(USER)
+  status     UserStatus  @default(ACTIVE)
+  dob        DateTime?
+  country    String?
+  telephone  String?
+  vocabLists VocabList[]
+  createdBy  String
+  createdAt  DateTime    @default(now())
+  modifiedAt DateTime    @updatedAt
+  modifiedBy String
+}
+
+model VocabList {
+  id         String          @id @default(uuid())
+  name       String
+  status     VocabListStatus @default(LEARNING)
+  user       User            @relation(fields: [userId], references: [id])
+  userId     String
+  words      Word[]
+  createdAt  DateTime        @default(now())
+  createdBy  String
+  modifiedAt DateTime        @updatedAt
+  modifiedBy String
+}
+
+model Word {
+  id          String     @id @default(uuid())
+  term        String
+  origin      String?
+  meanings    Meaning[]
+  vocabList   VocabList? @relation(fields: [vocabListId], references: [id])
+  vocabListId String?
+  createdAt   DateTime   @default(now())
+  createdBy   String
+  modifiedAt  DateTime   @updatedAt
+  modifiedBy  String
+}
+
+model Meaning {
+  id             String           @id @default(uuid())
+  partOfSpeech   PartOfSpeech
+  wordDefinition WordDefinition[]
+  word           Word             @relation(fields: [wordId], references: [id])
+  wordId         String
+  createdAt      DateTime         @default(now())
+  createdBy      String
+  modifiedAt     DateTime         @updatedAt
+  modifiedBy     String
+}
+
+model WordDefinition {
+  id         String   @id @default(uuid())
+  definition String
+  antonyms   String[]
+  synonyms   String[]
+  example    String?
+  meaning    Meaning  @relation(fields: [meaningId], references: [id])
+  meaningId  String
+  createdAt  DateTime @default(now())
+  createdBy  String
+  modifiedAt DateTime @updatedAt
+  modifiedBy String
+}
+
+model Email {
+  id          String      @id @default(uuid())
+  status      EmailStatus @default(PENDING)
+  type        EmailType
+  toAddress   String
+  fromAddress String
+  subject     String
+  body        String
+  createdAt   DateTime    @default(now())
+  createdBy   String
+  modifiedAt  DateTime    @updatedAt
+  modifiedBy  String
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  GUEST
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PartOfSpeech {
+  NOUN
+  VERB
+  ADJECTIVE
+  ADVERB
+  PRONOUN
+  PREPOSITION
+  CONJUNCTION
+  INTERJECTION
+}
+
+enum EmailType {
+  WOTD
+  NEWSLETTER
+  PROMOTIONAL
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum Frequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum VocabListStatus {
+  LEARNING
+  MASTERED
+  REVIEW
+}
